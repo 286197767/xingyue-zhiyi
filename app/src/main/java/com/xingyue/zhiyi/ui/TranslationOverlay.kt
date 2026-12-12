@@ -119,6 +119,13 @@ class TranslationOverlay(
         private var downX = 0f
         private var downY = 0f
 
+        /**
+         * 悬浮窗在屏幕上的实际位置。
+         * MIUI 把悬浮窗压在状态栏下方（实测 frame=[0,78]），而 OCR 给的是整屏坐标，
+         * 所以绘制要平移回来、触摸要加上偏移，否则译文整体偏下、点词也点不准。
+         */
+        private val windowLocation = IntArray(2)
+
         // 划选状态：长按后拖动可以框住多个词，松手整组查询
         private var selecting = false
         private var selStartX = 0f
@@ -155,6 +162,11 @@ class TranslationOverlay(
 
             val scaled = resources.displayMetrics.scaledDensity
 
+            // OCR 给的是整屏坐标，画布是窗口坐标，先平移对齐
+            getLocationOnScreen(windowLocation)
+            canvas.save()
+            canvas.translate(-windowLocation[0].toFloat(), -windowLocation[1].toFloat())
+
             items.forEach { item ->
                 rect.set(item.box.left, item.box.top, item.box.right, item.box.bottom)
                 rect.inset(-padding, -padding)
@@ -190,6 +202,8 @@ class TranslationOverlay(
                 canvas.drawRect(selRect, selectionPaint)
                 canvas.drawRect(selRect, selectionStroke)
             }
+
+            canvas.restore()
         }
 
         /** 字号自适应：从大往小试，找到能塞进原文字框的最大字号 */
@@ -211,14 +225,19 @@ class TranslationOverlay(
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            // 触摸坐标是窗口内坐标，转成整屏坐标才能和 OCR 的框对齐
+            getLocationOnScreen(windowLocation)
+            val sx = event.x + windowLocation[0]
+            val sy = event.y + windowLocation[1]
+
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    selStartX = event.x
-                    selStartY = event.y
-                    selEndX = event.x
-                    selEndY = event.y
+                    downX = sx
+                    downY = sy
+                    selStartX = sx
+                    selStartY = sy
+                    selEndX = sx
+                    selEndY = sy
                     selecting = false
                     handler.postDelayed(longPress, LONG_PRESS_MS)
                     return true
@@ -226,11 +245,11 @@ class TranslationOverlay(
 
                 MotionEvent.ACTION_MOVE -> {
                     if (selecting) {
-                        selEndX = event.x
-                        selEndY = event.y
+                        selEndX = sx
+                        selEndY = sy
                         invalidate()
-                    } else if (kotlin.math.abs(event.x - downX) > touchSlop ||
-                        kotlin.math.abs(event.y - downY) > touchSlop
+                    } else if (kotlin.math.abs(sx - downX) > touchSlop ||
+                        kotlin.math.abs(sy - downY) > touchSlop
                     ) {
                         // 一动就取消长按，避免滑屏时误触发选区
                         handler.removeCallbacks(longPress)
@@ -247,9 +266,9 @@ class TranslationOverlay(
                         if (picked != null) onWordTap(picked)
                         return true
                     }
-                    val moved = kotlin.math.abs(event.x - downX) > touchSlop ||
-                        kotlin.math.abs(event.y - downY) > touchSlop
-                    if (!moved) handleTap(event.x, event.y)
+                    val moved = kotlin.math.abs(sx - downX) > touchSlop ||
+                        kotlin.math.abs(sy - downY) > touchSlop
+                    if (!moved) handleTap(sx, sy)
                     return true
                 }
 

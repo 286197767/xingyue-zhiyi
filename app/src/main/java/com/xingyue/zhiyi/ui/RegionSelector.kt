@@ -63,6 +63,15 @@ class RegionSelector(
         private var currentY = 0f
         private var dragging = false
 
+        /**
+         * 窗口在屏幕上的位置。
+         *
+         * 悬浮窗并不一定从 (0,0) 开始：MIUI 等 ROM 会把它压在状态栏下面
+         * （实测 frame=[0,78][1080,2358]），而截图是整屏 1080×2400。
+         * 不补偿的话，框选的 y 会比真实屏幕坐标少 78，翻译出来的内容整体上移。
+         */
+        private val windowLocation = IntArray(2)
+
         private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
@@ -154,7 +163,14 @@ class RegionSelector(
                         rect.height() > 20f * density
 
                     val result = if (valid && rect != null) {
-                        Box(rect.left, rect.top, rect.right, rect.bottom)
+                        // 转成屏幕坐标：加上窗口自身的偏移
+                        getLocationOnScreen(windowLocation)
+                        Box(
+                            rect.left + windowLocation[0],
+                            rect.top + windowLocation[1],
+                            rect.right + windowLocation[0],
+                            rect.bottom + windowLocation[1]
+                        )
                     } else null
 
                     // 先移除视图再回调，避免在事件分发中移除自身
