@@ -148,21 +148,20 @@ class TranslationPanel(
         entries.forEachIndexed { index, entry ->
             val row = inflater.inflate(R.layout.item_translation_entry, container, false)
             row.findViewById<TextView>(R.id.tvSource).text = entry.source
+            // 原文也要能点：用户真正想查的是原文里的英文，译文已经是中文了
+            val tvSource = row.findViewById<TextView>(R.id.tvSource)
+            tvSource.text = linkifyWords(entry.source)
+            tvSource.movementMethod = LinkMovementMethod.getInstance()
+
             val tvTarget = row.findViewById<TextView>(R.id.tvTarget)
-            /*
-             * 悬浮窗是 FLAG_NOT_FOCUSABLE，拿不到输入焦点，
-             * 系统文本选择（setTextIsSelectable + ActionMode）在这里弹不出来，
-             * 所以改用 ClickableSpan：每个英文词一个可点区域，走普通触摸事件。
-             * 中文没有词边界，整条长按查询。
-             */
             tvTarget.text = linkifyWords(entry.translated)
             tvTarget.movementMethod = LinkMovementMethod.getInstance()
 
             // 点条目空白处复制整条
             row.setOnClickListener { onCopy(entry) }
-            // 长按整条：查整句（相当于词组级查询）
+            // 长按查原文整句：译文已是目标语言，再查没有意义
             row.setOnLongClickListener {
-                onLookup(entry.translated)
+                onLookup(entry.source.ifBlank { entry.translated })
                 true
             }
 
