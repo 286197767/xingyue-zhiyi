@@ -1,0 +1,28 @@
+# ---- Android ----
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# ---- 签名材料，绝不入库 ----
+*.jks
+*.keystore
+keystore.properties
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
+
+# ---- 调试截图与临时预览页（根目录下的，不属于源码） ----
+/*.png
+/*.jpg
+/*.html
+
+# ---- 生成的设计稿目录保留，但其中的位图缓存忽略 ----
+icons/**/*.tmp

@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+      前景三要素全部落在中心安全区（18–90）内，
+      这样系统裁成圆形、圆角方形或方形都不会切到图形。
+
+      月牙 = 外圆减内圆（evenOdd），内圆偏右上，所以开口朝右上
+    -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M48,20 a34,34 0 1,0 0,68 a34,34 0 1,0 0,-68 Z M62,15 a29,29 0 1,0 0,58 a29,29 0 1,0 0,-58 Z" />
+
+    <!-- 金色五角星，嵌在月牙内侧 -->
+    <path
+        android:fillColor="#F2B33D"
+        android:pathData="M66,23.5 L68.7,31.3 L76.9,31.4 L70.4,36.4 L72.8,44.3 L66,39.6 L59.2,44.3 L61.6,36.4 L55.1,31.4 L63.3,31.3 Z" />
+
+    <!-- 弧线箭头：沿月牙内侧扫向尾部，表达「由此及彼」的转换 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M50,52 Q67,58 79,71"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M73,64 L79,71 L71,73"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+</vector>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">星月知义</string>
+    <string name="app_slogan">屏幕上不认识的文字，拖一下就知道</string>
+
+    <string name="permission_overlay_title">需要悬浮窗权限</string>
+    <string name="permission_overlay_desc">用于在其他应用上方显示悬浮球与译文</string>
+    <string name="permission_granted">已授权</string>
+    <string name="permission_not_granted">未授权</string>
+
+    <string name="btn_grant_overlay">去开启悬浮窗</string>
+    <string name="btn_start">启动悬浮球</string>
+    <string name="btn_stop">停止服务</string>
+    <string name="btn_test_translate">测试翻译接口</string>
+
+    <string name="status_idle">未启动</string>
+    <string name="status_running">运行中，点悬浮球开始识别</string>
+    <string name="status_capturing">正在截屏…</string>
+    <string name="status_recognizing">正在识别文字…</string>
+    <string name="status_translating">正在翻译…</string>
+    <string name="status_no_text">没有识别到文字</string>
+    <string name="status_error">出错了：%1$s</string>
+
+    <string name="notif_channel_name">屏幕取词</string>
+    <string name="notif_title">星月知义正在运行</string>
+    <string name="notif_text">点悬浮球识别屏幕文字</string>
+
+    <string name="overlay_hint">拖到想翻译的文字上</string>
+
+    <!-- 设置页 -->
+    <string name="settings_title">设置</string>
+    <string name="btn_settings">设置接口</string>
+    <string name="settings_api_endpoint">接口地址</string>
+    <string name="settings_api_endpoint_hint">必须带 http:// 或 https://</string>
+    <string name="settings_api_key">API Key</string>
+    <string name="settings_api_key_hint">留空则不发送 Authorization 头</string>
+    <string name="settings_source_lang">源语言</string>
+    <string name="settings_target_lang">目标语言</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_test_connection">测试连接</string>
+    <string name="settings_saved">已保存</string>
+    <string name="settings_invalid_url">地址必须以 http:// 或 https:// 开头</string>
+    <string name="settings_testing">正在测试…</string>
+    <string name="settings_not_configured">请先填写接口地址</string>
+    <string name="settings_protocol_hint">接口约定：POST 请求，请求体含 source、target、texts 三个字段（texts 是字符串数组），响应体需返回 translations 数组，且条数必须与请求一致。</string>
+
+    <!-- 翻译来源 -->
+    <string name="settings_provider_label">翻译来源</string>
+    <string name="provider_baidu">百度翻译</string>
+    <string name="provider_custom">自定义接口</string>
+    <string name="settings_app_id">APP ID</string>
+    <string name="settings_baidu_hint">在 fanyi-api.baidu.com 创建应用后获取</string>
+    <string name="settings_secret_key">密钥</string>
+    <string name="settings_secret_key_hint">与 APP ID 配套的密钥，不是 APP ID 本身</string>
+    <string name="settings_baidu_missing">请填写百度 APP ID 和密钥</string>
+
+    <!-- 单词卡片 -->
+    <string name="card_add_to_vocabulary">加入生词本</string>
+    <string name="card_close">关闭</string>
+    <string name="card_no_definition">没有查到释义</string>
+    <string name="card_looking_up">查询中…</string>
+    <string name="card_added">已加入生词本</string>
+
+    <!-- 框选 -->
+    <string name="region_hint">拖动框选要翻译的区域，松手即翻</string>
+
+    <!-- 历史与生词本 -->
+    <string name="history_title">查询历史</string>
+    <string name="history_empty">还没有查询记录</string>
+    <string name="vocabulary_title">生词本</string>
+    <string name="vocabulary_empty">生词本还是空的，点译文里的单词可以把词收进来</string>
+    <string name="btn_history">查询历史</string>
+    <string name="btn_vocabulary">生词本</string>
+    <string name="action_clear">清空</string>
+    <string name="action_delete">删除</string>
+    <string name="history_cleared">已清空</string>
+    <string name="confirm_clear_history">确定清空全部查询记录？</string>
+    <string name="word_already_exists">这个词已经在生词本里了</string>
+
+    <!-- 悬浮窗模式 -->
+    <string name="panel_title">译文</string>
+    <string name="panel_clear">清空</string>
+    <string name="panel_count">%1$d 条</string>
+    <string name="copied">已复制</string>
+    <string name="panel_hint">点条目复制，长按选词</string>
+    <string name="selection_lookup">查词</string>
+    <string name="selection_copy">复制</string>
+    <string name="selection_speak">朗读</string>
+    <string name="settings_display_mode">显示方式</string>
+    <string name="display_mode_overlay">覆盖原文</string>
+    <string name="display_mode_panel">悬浮窗</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_ball_alpha">悬浮球不透明度</string>
+    <string name="settings_panel_alpha">悬浮窗不透明度</string>
+    <string name="settings_ball_alpha_fmt">悬浮球不透明度 %1$d%%</string>
+    <string name="settings_panel_alpha_fmt">悬浮窗不透明度 %1$d%%</string>
+    <string name="baidu_help_entry">如何申请百度翻译 API？</string>
+    <string name="baidu_help_title">申请百度翻译 API</string>
+    <string name="baidu_help_body">1. 用浏览器打开 fanyi-api.baidu.com\n\n2. 注册并登录百度账号\n\n3. 进入「管理控制台」→「开发者信息」\n\n4. 申请「通用翻译 API」，选择个人开发者（免费）\n\n5. 建议完成实名认证：QPS 从 1 提升到 10，每月额度从 5 万字符提升到 100 万\n\n6. 在控制台复制「APP ID」和「密钥」（注意：密钥不是 APP ID，两者别填反）\n\n7. 回到本页分别填入两个输入框，点保存</string>
+    <string name="baidu_help_open">打开申请页面</string>
+    <string name="settings_restart_hint">外观改动在重新启动悬浮球后生效</string>
+</resources>
