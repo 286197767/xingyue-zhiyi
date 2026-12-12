@@ -9,6 +9,9 @@ captures/
 .cxx/
 *.apk
 *.aab
+# 例外：releases 目录存放对外分发的安装包
+!releases/
+!releases/*.apk
 
 # ---- 签名材料，绝不入库 ----
 *.jks
