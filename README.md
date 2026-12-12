@@ -113,7 +113,7 @@ App 设置页里有「如何申请百度翻译 API？」的引导，点开有完
 ## 构建
 
 ```bash
-git clone https://github.com/你的用户名/xingyue-zhiyi.git
+git clone https://github.com/286197767/xingyue-zhiyi.git
 cd xingyue-zhiyi
 ./gradlew assembleDebug
 ```
