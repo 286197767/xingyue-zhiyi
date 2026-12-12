@@ -5,11 +5,12 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
-import android.view.ActionMode
+import android.text.SpannableString
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -148,40 +149,22 @@ class TranslationPanel(
             val row = inflater.inflate(R.layout.item_translation_entry, container, false)
             row.findViewById<TextView>(R.id.tvSource).text = entry.source
             val tvTarget = row.findViewById<TextView>(R.id.tvTarget)
-            tvTarget.text = entry.translated
-
             /*
-             * 译文设为可选，长按就能选词，选中的片段可以是单词也可以是词组。
-             * 系统的「全选/复制」菜单被替换成「查词/复制/朗读」，
-             * 拖手柄扩展选区仍然可用，所以选词组是自然支持的。
+             * 悬浮窗是 FLAG_NOT_FOCUSABLE，拿不到输入焦点，
+             * 系统文本选择（setTextIsSelectable + ActionMode）在这里弹不出来，
+             * 所以改用 ClickableSpan：每个英文词一个可点区域，走普通触摸事件。
+             * 中文没有词边界，整条长按查询。
              */
-            tvTarget.customSelectionActionModeCallback = object : ActionMode.Callback {
-                override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-                    menu.clear()
-                    menu.add(0, ACTION_LOOKUP, 0, context.getString(R.string.selection_lookup))
-                    menu.add(0, ACTION_COPY, 1, context.getString(R.string.selection_copy))
-                    menu.add(0, ACTION_SPEAK, 2, context.getString(R.string.selection_speak))
-                    return true
-                }
+            tvTarget.text = linkifyWords(entry.translated)
+            tvTarget.movementMethod = LinkMovementMethod.getInstance()
 
-                override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
-
-                override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-                    val picked = selectedText(tvTarget) ?: return true
-                    when (item.itemId) {
-                        ACTION_LOOKUP -> onLookup(picked)
-                        ACTION_COPY -> onCopyText(picked)
-                        ACTION_SPEAK -> onSpeakText(picked)
-                    }
-                    mode.finish()
-                    return true
-                }
-
-                override fun onDestroyActionMode(mode: ActionMode) = Unit
-            }
-
-            // 点条目空白处仍然是复制整条，不影响选词
+            // 点条目空白处复制整条
             row.setOnClickListener { onCopy(entry) }
+            // 长按整条：查整句（相当于词组级查询）
+            row.setOnLongClickListener {
+                onLookup(entry.translated)
+                true
+            }
 
             row.findViewById<TextView>(R.id.btnDelete).setOnClickListener {
                 if (index in entries.indices) {
@@ -219,20 +202,36 @@ class TranslationPanel(
         }
     }
 
-    /** 取出当前选中的文本，用于查词/复制/朗读 */
-    private fun selectedText(view: TextView): String? {
-        val start = view.selectionStart
-        val end = view.selectionEnd
-        if (start < 0 || end < 0) return null
-        val from = minOf(start, end)
-        val to = maxOf(start, end)
-        if (to <= from) return null
-        return view.text.subSequence(from, to).toString().trim().ifBlank { null }
+    /**
+     * 把译文里的英文单词变成可点击区域。
+     * 不依赖窗口焦点，所以在悬浮窗里也能用。
+     */
+    private fun linkifyWords(text: String): CharSequence {
+        val spannable = SpannableString(text)
+        WORD_REGEX.findAll(text).forEach { match ->
+            val word = match.value
+            spannable.setSpan(
+                object : ClickableSpan() {
+                    override fun onClick(widget: View) {
+                        onLookup(word)
+                    }
+
+                    // 不加下划线，保持译文干净；靠点击反馈区分
+                    override fun updateDrawState(ds: TextPaint) {
+                        ds.color = Color.WHITE
+                        ds.isUnderlineText = false
+                    }
+                },
+                match.range.first,
+                match.range.last + 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        return spannable
     }
 
     companion object {
-        private const val ACTION_LOOKUP = 1
-        private const val ACTION_COPY = 2
-        private const val ACTION_SPEAK = 3
+        /** 英文单词（含连字符和撇号），中文不切分 */
+        private val WORD_REGEX = Regex("[A-Za-z][A-Za-z'\\-]*")
     }
 }
